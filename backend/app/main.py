@@ -1,6 +1,7 @@
 
 from fastapi import FastAPI, HTTPException
 from app.api.repositories import router as repository_router
+from app.api.search import router as search_router
 import httpx
 
 app = FastAPI(
@@ -61,3 +62,4 @@ async def get_repository(owner: str, repo: str):
         "url": data["html_url"]
     }
 app.include_router(repository_router)
+app.include_router(search_router)
