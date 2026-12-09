@@ -1,5 +1,6 @@
 
 from fastapi import FastAPI, HTTPException
+from app.api.repositories import router as repository_router
 import httpx
 
 app = FastAPI(
@@ -59,3 +60,4 @@ async def get_repository(owner: str, repo: str):
         "default_branch": data["default_branch"],
         "url": data["html_url"]
     }
+app.include_router(repository_router)
