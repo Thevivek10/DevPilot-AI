@@ -18,14 +18,22 @@ def answer_question(
     owner: str,
     repo: str,
     question: str,
-    top_k: int = 5
+    top_k: int = 5,
+    *,
+    retriever=None
 ):
 
     start_time = perf_counter()
 
+    # Select the retrieval strategy
+
+    selected_retriever = (
+        retriever or retrieve_context
+    )
+
     # Step 1: Retrieve relevant source code
 
-    context = retrieve_context(
+    context = selected_retriever(
         owner,
         repo,
         question,
@@ -52,7 +60,7 @@ def answer_question(
             "status": "no_context"
         }
 
-    # Step 3: Build the contextual prompt
+    # Step 3: Build contextual prompt
 
     prompt = build_prompt(
         question,
@@ -75,7 +83,7 @@ def answer_question(
 
     answer = response["answer"]
 
-    # Step 5: Validate source citation IDs
+    # Step 5: Validate citation IDs
 
     valid_ids = {
         source["source_id"]
@@ -97,16 +105,22 @@ def answer_question(
 
     # Step 6: Prepare source references
 
-    sources = [
-        {
+    sources = []
+
+    for source in context:
+
+        reference = {
             "source_id": source["source_id"],
             "file_path": source["file_path"],
             "start_line": source["start_line"],
             "end_line": source["end_line"],
             "similarity": source["similarity"]
         }
-        for source in context
-    ]
+
+        if "rrf_score" in source:
+            reference["rrf_score"] = source["rrf_score"]
+
+        sources.append(reference)
 
     # Step 7: Return answer and metrics
 

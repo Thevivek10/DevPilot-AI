@@ -5,19 +5,7 @@ from app.services.indexing_service import search_code
 from app.core.config import MAX_CONTEXT_CHARS
 
 
-def retrieve_context(
-    owner: str,
-    repo: str,
-    question: str,
-    top_k: int = 5
-):
-
-    results = search_code(
-        owner,
-        repo,
-        question,
-        limit=top_k
-    )
+def pack_context(results):
 
     context = []
 
@@ -32,6 +20,9 @@ def retrieve_context(
             "content": result["content"]
         }
 
+        if "rrf_score" in result:
+            source["rrf_score"] = result["rrf_score"]
+
         candidate = context + [source]
 
         serialized = json.dumps(
@@ -45,3 +36,20 @@ def retrieve_context(
         context.append(source)
 
     return context
+
+
+def retrieve_context(
+    owner: str,
+    repo: str,
+    question: str,
+    top_k: int = 5
+):
+
+    results = search_code(
+        owner,
+        repo,
+        question,
+        limit=top_k
+    )
+
+    return pack_context(results)
