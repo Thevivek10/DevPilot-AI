@@ -119,7 +119,8 @@ def answer_question(
 
         if "rrf_score" in source:
             reference["rrf_score"] = source["rrf_score"]
-
+        if "rerank_score" in source:
+            reference["rerank_score"] = source["rerank_score"]
         sources.append(reference)
 
     # Step 7: Return answer and metrics

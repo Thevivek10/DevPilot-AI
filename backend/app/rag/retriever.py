@@ -22,6 +22,8 @@ def pack_context(results):
 
         if "rrf_score" in result:
             source["rrf_score"] = result["rrf_score"]
+        if "rerank_score" in result:
+            source["rerank_score"] = result["rerank_score"]
 
         candidate = context + [source]
 

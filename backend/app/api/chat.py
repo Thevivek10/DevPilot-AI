@@ -10,15 +10,34 @@ from app.rag.hybrid_retriever import (
     retrieve_hybrid_context
 )
 
+from app.rag.advanced_pipeline import (
+    answer_advanced_question
+)
+
 from app.services.hybrid_search_service import (
     hybrid_search
 )
+
+from app.core.config import MAX_HISTORY_TURNS
 
 
 router = APIRouter(
     prefix="/repositories",
     tags=["AI Code Assistant"]
 )
+
+
+class ConversationTurn(BaseModel):
+
+    question: str = Field(
+        min_length=3,
+        max_length=2000
+    )
+
+    answer: str = Field(
+        min_length=1,
+        max_length=2000
+    )
 
 
 class ChatRequest(BaseModel):
@@ -36,8 +55,14 @@ class ChatRequest(BaseModel):
 
     retrieval_mode: Literal[
         "semantic",
-        "hybrid"
+        "hybrid",
+        "advanced"
     ] = "semantic"
+
+    history: list[ConversationTurn] = Field(
+        default_factory=list,
+        max_length=MAX_HISTORY_TURNS
+    )
 
 
 @router.get("/{owner}/{repo}/hybrid-search")
@@ -78,6 +103,25 @@ def chat_with_repository(
     repo: str,
     request: ChatRequest
 ):
+
+    # Advanced RAG
+
+    if request.retrieval_mode == "advanced":
+
+        history = [
+            turn.model_dump()
+            for turn in request.history
+        ]
+
+        return answer_advanced_question(
+            owner=owner,
+            repo=repo,
+            question=request.question,
+            top_k=request.top_k,
+            history=history
+        )
+
+    # Semantic and hybrid RAG
 
     retriever = None
 
