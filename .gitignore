@@ -9,3 +9,11 @@ dist/
 .pytest_cache/
 .coverage
 .vscode/
+# Generated test artifacts
+backend/artifacts/
+
+# Local test coverage output
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache/

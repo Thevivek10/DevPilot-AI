@@ -5,6 +5,7 @@ from app.api.search import router as search_router
 from app.api.chat import router as chat_router
 from app.api.agents import router as agent_router
 from app.api.pull_requests import router as pull_request_router
+from app.api.testing import router as testing_router
 import httpx
 
 app = FastAPI(
@@ -69,3 +70,4 @@ app.include_router(search_router)
 app.include_router(chat_router)
 app.include_router(agent_router)
 app.include_router(pull_request_router)
+app.include_router(testing_router)
